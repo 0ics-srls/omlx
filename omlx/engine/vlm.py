@@ -3313,6 +3313,11 @@ class VLMBatchedEngine(BaseEngine):
             except ImportError:
                 logger.warning(f"VLM tool parser module not found: {tool_parser_type}")
                 return
+            if tool_parser_type == "mistral":
+                # 0ics: mlx-vlm 0.8.1 vendors mlx-lm 0.31.3's Mistral parser, which searches `(\w+)[ARGS]` inside
+                # the text: a hyphenated MCP tool name (mcp__angular-cli__list_projects) comes back cut at its last
+                # hyphen (cli__list_projects). mlx-lm's own parser reads `[\w-]+` and repeated calls.
+                tool_module = importlib.import_module("mlx_lm.tool_parsers.mistral")
         except ImportError:
             # Fallback: mlx_lm only (no Gemma4 support)
             try:

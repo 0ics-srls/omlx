@@ -893,6 +893,22 @@ class TestInjectToolCalling:
 
         assert tokenizer.tool_parser.__module__ == "mlx_vlm.tools.parsers.qwen3_coder"
 
+    def test_mistral_tool_name_with_a_hyphen_is_read_whole(self):
+        """0ics: mlx-vlm 0.8.1's Mistral parser searched `(\\w+)[ARGS]` inside the text, so an MCP tool such as
+        mcp__angular-cli__list_projects came back as cli__list_projects (NemoChonk on oMLX 0.8.7, 19/12)."""
+        engine = _make_engine()
+        tokenizer = MockVLMTokenizer(
+            chat_template="'[TOOL_CALLS]' + tool.name + '[ARGS]'",
+            vocab={"[TOOL_CALLS]": 9},
+        )
+
+        engine._inject_tool_calling(tokenizer)
+
+        call = tokenizer.tool_parser('mcp__angular-cli__list_projects[ARGS]{"workspace": "web"}')
+        assert call == {"name": "mcp__angular-cli__list_projects", "arguments": {"workspace": "web"}}
+        two = tokenizer.tool_parser('mcp__chrome-devtools__list_pages[ARGS]{}[TOOL_CALLS]Read[ARGS]{"file_path": "a"}')
+        assert [c["name"] for c in two] == ["mcp__chrome-devtools__list_pages", "Read"]
+
     def test_skips_when_no_chat_template(self):
         """No chat template → no injection."""
         engine = _make_engine()
