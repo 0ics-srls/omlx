@@ -7,6 +7,7 @@
     prova.py parallelo <model> <source dir> <n> <chars>          n requests at once: each and the total generation
 
 Reading = time to the first token; generation = completion tokens after it over their time (reasoning included).
+PROVA_URL and PROVA_CHIAVE (a key file) point it at another server, e.g. the Mac's llama-swap, to measure the same way.
 """
 
 import base64
@@ -19,8 +20,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-URL = "http://127.0.0.1:8199/v1/chat/completions"
-CHIAVE = (Path.home() / ".prove/omlx-nemochonk/chiave").read_text().strip()
+URL = os.environ.get("PROVA_URL", "http://127.0.0.1:8199/v1/chat/completions")
+CHIAVE = Path(os.environ.get("PROVA_CHIAVE", Path.home() / ".prove/omlx-nemochonk/chiave")).read_text().strip()
 
 
 def chiama(body: dict) -> dict:
